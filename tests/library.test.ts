@@ -11,7 +11,53 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import iconv from "iconv-lite";
 import { Library, decode } from "../src/main/library";
-import { percent } from "../src/shared";
+import { percent, defaults, seek } from "../src/shared";
+import { DatabaseSync } from "node:sqlite";
+
+test("seek validates boundaries and fractional input", () => {
+  expect(
+    ["0", "65.5", "100", "-1", "101", "", "abc"].map((x) => seek(x, 200)),
+  ).toEqual([0, 131, 200, null, null, null, null]);
+});
+test("upgrade retains v0.1 progress and font, then stores validated preferences", () => {
+  const dir = mkdtempSync(join(tmpdir(), "yoyo-upgrade-"));
+  const old = new DatabaseSync(join(dir, "library.db"));
+  old.exec(
+    "CREATE TABLE settings(id INTEGER PRIMARY KEY,font INTEGER); INSERT INTO settings VALUES(1,24); CREATE TABLE books(id TEXT PRIMARY KEY,title TEXT,encoding TEXT,size INTEGER,position INTEGER); INSERT INTO books VALUES('legacy','旧书.txt','utf8',900,318)",
+  );
+  old.close();
+  let lib = new Library(dir);
+  try {
+    expect(lib.list().prefs).toEqual({ ...defaults, font: 24 });
+    const next = {
+      ...defaults,
+      font: 28,
+      theme: 4,
+      gap: 12,
+      width: 820,
+      face: 2,
+      line: 175,
+    };
+    expect(lib.configure(next)).toBe(true);
+    for (const bad of [
+      { font: 100 },
+      { theme: 5 },
+      { line: 0 },
+      { width: -1 },
+      { face: 1.5 },
+      { gap: 41 },
+    ]) {
+      expect(lib.configure({ ...next, ...bad })).toBe(false);
+    }
+    lib.db.close();
+    lib = new Library(dir);
+    expect(lib.list().prefs).toEqual(next);
+    expect(lib.list().books[0].position).toBe(318);
+  } finally {
+    lib.db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 test.each(["utf8", "bom", "gbk"])("%s", (enc) => {
   const data = iconv.encode(
     (enc === "bom" ? "\uFEFF" : "") + "读书\r\n故事\r完",

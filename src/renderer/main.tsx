@@ -1,4 +1,13 @@
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
+import { defaults, faces, themes, seek, type Prefs } from "../shared";
+import {
+  SlidersHorizontal,
+  X,
+  Undo2,
+  SkipBack,
+  SkipForward,
+  Check,
+} from "lucide-react";
 import { createRoot } from "react-dom/client";
 import {
   BookOpen,
@@ -13,7 +22,7 @@ import s from "./style.module.css";
 const api = window.library;
 function App() {
   const [books, setBooks] = useState<Book[]>([]),
-    [font, setFont] = useState(20);
+    [prefs, setPrefs] = useState(defaults);
   const [active, open] = useState<{ book: Book; text: string }>(),
     [target, ask] = useState<Book>();
   const [error, warn] = useState(""),
@@ -33,7 +42,7 @@ function App() {
   async function refresh() {
     const data = await api.list();
     setBooks(data.books);
-    setFont(data.font);
+    setPrefs(data.prefs);
   }
   useEffect(() => {
     void run(refresh, "无法读取本地书库");
@@ -46,7 +55,7 @@ function App() {
     return (
       <Reader
         {...active}
-        initial={font}
+        initial={prefs}
         back={() => {
           open(undefined);
           void run(refresh, "书架刷新失败");
@@ -189,15 +198,49 @@ function Reader({
 }: {
   book: Book;
   text: string;
-  initial: number;
+  initial: Prefs;
   back: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null),
     page = useRef<HTMLElement>(null);
   const pos = useRef(book.position ?? 0),
     [progress, update] = useState(pos.current),
-    [font, resize] = useState(initial),
+    [prefs, configure] = useState(initial),
     [failed, fail] = useState(false);
+  const { font, line, width: measure, gap, theme, face } = prefs;
+  const [, paper, ink] = themes[theme];
+  const [panel, toggle] = useState(false),
+    [before, remember] = useState<number>(),
+    [preview, show] = useState<number>(),
+    [input, edit] = useState<string>();
+  const [revision, refresh] = useState(0);
+  const [prefError, setPrefError] = useState(false);
+  function change(delta: Partial<Prefs>) {
+    const next = { ...prefs, ...delta };
+    configure(next);
+    setPrefError(!api.configure(next));
+  }
+  function jump(target: number, undo = false) {
+    show(undefined);
+    edit(undefined);
+    if (target === pos.current && !undo) return;
+    remember(undo ? undefined : pos.current);
+    pos.current = target;
+    update(target);
+    refresh((n) => n + 1);
+  }
+  const lines = useMemo(() => {
+    let offset = 0;
+    return text.split(/(?<=\n)/).map((value) => {
+      const start = offset;
+      offset += value.length;
+      return { start, value };
+    });
+  }, [text]);
+  const body = useMemo(
+    () => lines.map(({ start, value }) => <div key={start}>{value}</div>),
+    [lines],
+  );
   function save() {
     const ok = api.save(book.id, pos.current, font);
     fail(!ok);
@@ -205,11 +248,20 @@ function Reader({
   }
   useLayoutEffect(() => {
     const el = box.current!,
-      node = page.current!.firstChild!,
+      nodes = page.current!.children,
       range = document.createRange();
     const top = (i: number) => {
-      range.setStart(node, i);
-      range.setEnd(node, i + 1);
+      let a = 0,
+        b = lines.length;
+      while (b - a > 1) {
+        const mid = (a + b) >>> 1;
+        if (lines[mid].start <= i) a = mid;
+        else b = mid;
+      }
+      const node = nodes[a].firstChild!,
+        offset = i - lines[a].start;
+      range.setStart(node, offset);
+      range.setEnd(node, offset + 1);
       return range.getBoundingClientRect().top - el.getBoundingClientRect().top;
     };
     let timer: number | undefined,
@@ -273,9 +325,17 @@ function Reader({
       el.removeEventListener("scroll", scroll);
       window.removeEventListener("beforeunload", flush);
     };
-  }, [font]);
+  }, [prefs, revision]);
   return (
-    <main className={s.reader}>
+    <main
+      className={s.reader}
+      style={{
+        background: paper,
+        color: ink,
+        colorScheme: theme === 4 ? "dark" : "light",
+        accentColor: theme === 4 ? "#86cfb6" : "#236653",
+      }}
+    >
       <header>
         <button
           onClick={() => {
@@ -287,24 +347,161 @@ function Reader({
         </button>
         <strong>{book.title}</strong>
         <div>
-          <button disabled={font <= 14} onClick={() => resize(font - 2)}>
+          <button
+            disabled={font <= 14}
+            onClick={() => change({ font: font - 2 })}
+          >
             A−
           </button>
           {font}
-          <button disabled={font >= 34} onClick={() => resize(font + 2)}>
+          <button
+            disabled={font >= 34}
+            onClick={() => change({ font: font + 2 })}
+          >
             A+
+          </button>
+          <button
+            aria-label="阅读设置"
+            aria-expanded={panel}
+            onClick={() => toggle(!panel)}
+          >
+            <SlidersHorizontal size={18} />
+            设置
           </button>
         </div>
       </header>
-      <div ref={box} className={s.scroll} tabIndex={0}>
-        <article ref={page} style={{ fontSize: font }}>
-          {text}
+      <div
+        ref={box}
+        className={s.scroll}
+        tabIndex={0}
+        onClick={() => toggle(false)}
+      >
+        <article
+          ref={page}
+          style={{
+            fontSize: font,
+            fontFamily: faces[face][1],
+            lineHeight: line / 100,
+            maxWidth: measure,
+            rowGap: gap,
+          }}
+        >
+          {body}
         </article>
       </div>
+      {panel && (
+        <aside className={s.settings}>
+          <div>
+            <strong>阅读设置</strong>
+            <button aria-label="关闭设置" onClick={() => toggle(false)}>
+              <X size={18} />
+            </button>
+          </div>
+          <div>
+            {themes.map(([name, bg, fg], i) => (
+              <button
+                key={name}
+                aria-pressed={theme === i}
+                onClick={() => change({ theme: i })}
+              >
+                <i style={{ background: bg, color: fg }}>
+                  {theme === i && <Check size={18} />}
+                </i>
+                {name}
+              </button>
+            ))}
+          </div>
+          <div>
+            {faces.map(([name, family], i) => (
+              <button
+                key={name}
+                style={{ fontFamily: family }}
+                aria-pressed={face === i}
+                onClick={() => change({ face: i })}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          {(
+            [
+              ["font", "字号", 14, 34, 2],
+              ["line", "行距", 130, 260, 5],
+              ["gap", "段距", 0, 40, 2],
+              ["width", "页宽", 480, 1080, 20],
+            ] as const
+          ).map(([k, label, min, max, step]) => (
+            <label key={k}>
+              {label}
+              <input
+                type="range"
+                aria-label={label}
+                min={min}
+                max={max}
+                step={step}
+                value={prefs[k]}
+                onChange={(e) => change({ [k]: e.target.valueAsNumber })}
+              />
+              <output>
+                {k === "line" ? line / 100 + " 倍" : prefs[k] + " px"}
+              </output>
+            </label>
+          ))}
+          <button onClick={() => change(defaults)}>恢复默认设置</button>
+        </aside>
+      )}
       <footer>
-        {failed && <span role="alert">保存失败</span>}
-        <progress max={book.size} value={progress} />
-        {percent(progress, book.size)}
+        {(failed || prefError) && <span role="alert">保存失败</span>}
+        <button
+          aria-label="返回跳转前位置"
+          title="返回跳转前位置"
+          disabled={before === undefined}
+          onClick={() => jump(before!, true)}
+        >
+          <Undo2 size={17} />
+        </button>
+        <button aria-label="开头" title="开头" onClick={() => jump(0)}>
+          <SkipBack size={16} />
+        </button>
+        <input
+          type="range"
+          aria-label="阅读进度"
+          min={0}
+          max={book.size}
+          value={preview ?? progress}
+          onChange={(e) => {
+            edit(undefined);
+            show(e.target.valueAsNumber);
+          }}
+          onPointerUp={(e) => jump(e.currentTarget.valueAsNumber)}
+          onPointerCancel={() => show(undefined)}
+          onKeyUp={(e) => jump(e.currentTarget.valueAsNumber)}
+        />
+        <button aria-label="末尾" title="末尾" onClick={() => jump(book.size)}>
+          <SkipForward size={16} />
+        </button>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const target = seek(input ?? "", book.size);
+            if (target !== null) jump(target);
+          }}
+        >
+          <input
+            aria-label="进度百分比"
+            type="number"
+            min="0"
+            max="100"
+            step="any"
+            required
+            value={
+              input ??
+              Number((((preview ?? progress) * 100) / book.size).toFixed(1))
+            }
+            onChange={(e) => edit(e.target.value)}
+          />
+          %<button disabled={input === undefined}>跳转</button>
+        </form>
       </footer>
     </main>
   );

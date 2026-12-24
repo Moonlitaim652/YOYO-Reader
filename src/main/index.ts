@@ -17,7 +17,11 @@ if (!app.commandLine.hasSwitch("user-data-dir")) {
 app.whenReady().then(() => {
   const lib = new Library(join(app.getPath("userData"), "books"));
   const win = new BrowserWindow({
-    icon: join(app.isPackaged ? process.resourcesPath : app.getAppPath(), "build", "yoyo.ico"),
+    icon: join(
+      app.isPackaged ? process.resourcesPath : app.getAppPath(),
+      "build",
+      "yoyo.ico",
+    ),
     width: 1080,
     height: 760,
     minWidth: 620,
@@ -36,6 +40,13 @@ app.whenReady().then(() => {
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (e) => e.preventDefault());
   ipcMain.handle("list", () => lib.list());
+  ipcMain.on("configure", (e, p) => {
+    try {
+      e.returnValue = lib.configure(p);
+    } catch {
+      e.returnValue = false;
+    }
+  });
   ipcMain.handle("select", async () => {
     const result = await dialog.showOpenDialog(win, {
       properties: ["openFile"],

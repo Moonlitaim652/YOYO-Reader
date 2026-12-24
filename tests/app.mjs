@@ -53,7 +53,7 @@ const anchor = () =>
         a.getBoundingClientRect().left + 3,
         b.getBoundingClientRect().top + 18,
       );
-    return a.textContent.slice(0, r.startOffset).split("\n").length;
+    return [...a.children].indexOf(r.startContainer.parentElement) + 1;
   });
 const near = async (n) => {
   const now = await anchor();
@@ -67,7 +67,7 @@ const scroll = async (ratio) => {
       ratio,
     );
   await p.waitForFunction(
-    () => document.querySelector("footer progress").value > 0,
+    () => document.querySelector("footer input[type=range]").valueAsNumber > 0,
   );
 };
 try {
@@ -99,10 +99,53 @@ try {
       marks[0] = await anchor();
       assert.equal(
         (await list()).books[2].position,
-        await p.locator("footer progress").evaluate((el) => el.value),
+        await p
+          .locator("footer input[type=range]")
+          .evaluate((el) => el.valueAsNumber),
       );
       await click("A+");
       await near(marks[0]);
+      await click("设置");
+      for (const name of ["羊皮纸", "豆沙绿", "浅灰色", "明亮白", "夜间黑"])
+        await click(name);
+      await click("微软雅黑");
+      for (const label of ["行距", "段距", "页宽"])
+        await p
+          .getByLabel(label, { exact: true })
+          .click({ position: { x: 68, y: 8 } });
+      await p.screenshot({ path: resolve("dist/settings.png"), scale: "css" });
+      await p.getByLabel("关闭设置").click();
+      await near(marks[0]);
+      const field = p.getByLabel("进度百分比");
+      await field.fill("105");
+      await click("跳转");
+      await near(marks[0]);
+      await field.fill("65.5");
+      await click("跳转");
+      await near(394);
+      await p.getByLabel("返回跳转前位置").click();
+      await near(marks[0]);
+      const bar = p.getByLabel("阅读进度");
+      const bounds = await bar.boundingBox();
+      await p.mouse.move(bounds.x + 50, bounds.y + 8);
+      await p.mouse.down();
+      await p.mouse.move(bounds.x + bounds.width / 2, bounds.y + 8, {
+        steps: 5,
+      });
+      await p.mouse.up();
+      await p.waitForFunction(() => {
+        const el = document.querySelector("article").parentElement;
+        return Math.abs(el.scrollTop / el.scrollHeight - 0.5) < 0.01;
+      });
+      assert.ok(Math.abs((await anchor()) - 301) < 4);
+      await p.getByLabel("返回跳转前位置").click();
+      await near(marks[0]);
+      for (const label of ["开头", "末尾"]) {
+        await p.getByLabel(label, { exact: true }).click();
+        assert.equal(await field.inputValue(), label === "开头" ? "0" : "100");
+        await p.getByLabel("返回跳转前位置").click();
+        await near(marks[0]);
+      }
       await p.setViewportSize({ width: 780, height: 600 });
       await p.waitForTimeout(180);
       await near(marks[0]);
@@ -115,6 +158,12 @@ try {
   await start();
   const { books, font } = await list();
   assert.equal(font, 22);
+  const pref = (await list()).prefs;
+  assert.notEqual(pref.width, 760);
+  assert.notEqual(pref.line, 195);
+  assert.equal(pref.theme, 4);
+  assert.equal(pref.face, 1);
+  assert.ok(pref.gap > 0);
   assert.ok(books.every((b) => b.position > 0));
   await p.screenshot({ path: resolve("dist/shelf.png") });
   for (let i = 0; i < 3; i++) {
@@ -135,6 +184,10 @@ try {
   assert.ok(!existsSync(join(profile, "books", books[1].id + ".txt")));
   assert.ok(readFileSync(files[1]).length > 0);
   await click(names[0]);
+  await near(marks[0]);
+  await click("设置");
+  await click("恢复默认设置");
+  assert.equal((await list()).prefs.theme, 0);
   await near(marks[0]);
   console.log("PASS offline UI, import, resize, restart, deletion", marks);
 } finally {

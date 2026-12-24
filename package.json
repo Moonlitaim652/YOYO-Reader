@@ -1,6 +1,6 @@
 {
   "name": "yoyo-reader",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "YOYO 阅读",
   "author": "YOYO",
   "main": "out/main/index.js",
@@ -19,7 +19,9 @@
       "out/**/*"
     ],
     "electronDist": "node_modules/electron/dist",
-    "extraResources": ["build/yoyo.ico"],
+    "extraResources": [
+      "build/yoyo.ico"
+    ],
     "win": {
       "icon": "build/yoyo.ico",
       "signExecutable": false

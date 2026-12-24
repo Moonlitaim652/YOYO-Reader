@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { join, basename, extname } from "node:path";
 import { mkdirSync, copyFileSync, readFileSync, rmSync } from "node:fs";
 import iconv from "iconv-lite";
-import type { Book } from "../shared";
+import { defaults, valid, type Book, type Prefs } from "../shared";
 export function decode(data: Buffer, encoding?: string) {
   let text: string;
   try {
@@ -24,6 +24,9 @@ export class Library {
   constructor(private root: string) {
     mkdirSync(root, { recursive: true });
     this.db = new DatabaseSync(join(root, "library.db"));
+    this.db.exec(
+      "CREATE TABLE IF NOT EXISTS preferences(id INTEGER PRIMARY KEY,data TEXT)",
+    );
     this.db.exec(
       "CREATE TABLE IF NOT EXISTS books(id TEXT PRIMARY KEY,title TEXT,encoding TEXT,size INTEGER,position INTEGER); CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY,font INTEGER); INSERT OR IGNORE INTO settings VALUES(1,20)",
     );
@@ -48,12 +51,35 @@ export class Library {
       throw e;
     }
   }
+  configure(p: Prefs) {
+    if (!valid(p)) return false;
+    this.db.exec("BEGIN");
+    try {
+      this.db
+        .prepare("INSERT OR REPLACE INTO preferences VALUES(1,?)")
+        .run(JSON.stringify(p));
+      this.db.prepare("UPDATE settings SET font=? WHERE id=1").run(p.font);
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+    return true;
+  }
   list() {
+    const row = this.db
+      .prepare("SELECT data FROM preferences WHERE id=1")
+      .get();
+    const font = Number(
+      this.db.prepare("SELECT font FROM settings").get()?.font,
+    );
+    const prefs = row ? JSON.parse(String(row.data)) : defaults;
     return {
       books: this.db
         .prepare("SELECT * FROM books ORDER BY rowid DESC")
         .all() as unknown as Book[],
-      font: Number(this.db.prepare("SELECT font FROM settings").get()?.font),
+      font,
+      prefs: { ...(valid(prefs) ? prefs : defaults), font },
     };
   }
   read(id: string) {
