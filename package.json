@@ -1,0 +1,48 @@
+{
+  "name": "yoyo-reader",
+  "version": "0.1.0",
+  "description": "YOYO 阅读",
+  "author": "YOYO",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "tsc --noEmit && electron-vite build",
+    "test": "vitest run",
+    "e2e": "node tests/app.mjs",
+    "dist": "npm run build && electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "local.yoyo.reader",
+    "productName": "YOYO 阅读",
+    "files": [
+      "out/**/*"
+    ],
+    "electronDist": "node_modules/electron/dist",
+    "win": {
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "artifactName": "YOYO-Setup.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": false
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "electron": "^39",
+    "electron-builder": "^26",
+    "electron-vite": "^5",
+    "iconv-lite": "^0.7",
+    "lucide-react": "^0.550",
+    "playwright": "^1.56",
+    "react": "^19",
+    "react-dom": "^19",
+    "typescript": "^5.9",
+    "vite": "^7",
+    "vitest": "^4",
+    "prettier": "^3"
+  }
+}

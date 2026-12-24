@@ -1,0 +1,228 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #faf9f5;
+  color: #223d36;
+  font:
+    15px "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+}
+button,
+header,
+b,
+small,
+.heading,
+.row,
+footer,
+header div,
+dialog div,
+i {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 13px;
+  justify-content: center;
+}
+button:hover {
+  background: #eaece5;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+header,
+footer {
+  height: 72px;
+  justify-content: space-between;
+  padding: 0 6%;
+  border-bottom: 1px solid #dfdfd5;
+  background: #fffefa;
+}
+b {
+  font-size: 20px;
+  letter-spacing: 1px;
+  color: #245f51;
+}
+small,
+span,
+footer,
+header div {
+  font-size: 14px;
+  color: #65756e;
+}
+section {
+  width: 86%;
+  max-width: 940px;
+  margin: 48px auto;
+}
+.heading {
+  padding-bottom: 23px;
+  border-bottom: 1px solid #d8dbd1;
+  gap: 15px;
+}
+h1,
+h2 {
+  margin: 0;
+  font-size: 29px;
+  letter-spacing: 1px;
+}
+h2 {
+  font-size: 21px;
+}
+.primary,
+.danger {
+  margin-left: auto;
+  background: #236653;
+  color: white;
+  padding: 12px 20px;
+  font-weight: 600;
+}
+.primary:hover {
+  background: #194b3e;
+}
+.empty {
+  text-align: center;
+  margin-top: clamp(25px, 13vh, 150px);
+}
+.empty h2 {
+  margin: 20px 0 0;
+}
+p {
+  color: #66746e;
+  line-height: 1.8;
+  margin: 9px 0;
+}
+.row {
+  border-bottom: 1px solid #e2e4db;
+  padding: 9px 0;
+}
+.title {
+  flex: 1;
+  min-width: 0;
+  gap: 18px;
+  text-align: left;
+}
+strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  font-size: 17px;
+}
+.title strong {
+  flex: 1;
+}
+i {
+  width: 34px;
+  height: 44px;
+  border-radius: 3px 5px 5px 3px;
+  justify-content: center;
+  color: #fff9;
+  box-shadow: inset 4px 0 #0002;
+}
+.title span {
+  text-align: right;
+  width: 46px;
+  font-variant-numeric: tabular-nums;
+}
+progress {
+  appearance: none;
+  height: 5px;
+  width: 16%;
+  border: 0;
+}
+progress::-webkit-progress-bar {
+  background: #e1e6de;
+  border-radius: 9px;
+}
+progress::-webkit-progress-value {
+  background: #39816a;
+  border-radius: 9px;
+}
+.row > button:last-child {
+  color: #78837a;
+}
+.row > button:last-child:hover,
+[role="alert"] {
+  color: #b24131;
+}
+dialog {
+  border: 0;
+  border-radius: 14px;
+  width: 380px;
+  padding: 28px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #14272055;
+}
+dialog p {
+  overflow-wrap: anywhere;
+  margin: 15px 0 25px;
+}
+dialog div {
+  justify-content: flex-end;
+}
+.danger {
+  background: #b24732;
+  margin: 0;
+}
+.danger:hover {
+  background: #883427;
+}
+.reader {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 64px 1fr 46px;
+}
+.reader header {
+  height: 64px;
+  display: grid;
+  grid-template-columns: 140px 1fr 140px;
+  text-align: center;
+  padding: 0 3%;
+}
+.reader header > button {
+  justify-self: start;
+}
+.reader header div {
+  justify-self: end;
+}
+.reader header div button {
+  font-size: 17px;
+}
+.scroll {
+  overflow-y: auto;
+  overflow-anchor: none;
+  outline-offset: -2px;
+}
+article {
+  font-family: "Songti SC", SimSun, serif;
+  line-height: 1.95;
+  max-width: 760px;
+  width: 84%;
+  padding: 40px 0 80px;
+  margin: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #252f2b;
+}
+footer {
+  height: 46px;
+  border-top: 1px solid #dedfd8;
+  gap: 18px;
+  font-variant-numeric: tabular-nums;
+}
+footer progress {
+  flex: 1;
+}
