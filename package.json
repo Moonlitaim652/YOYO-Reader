@@ -5,6 +5,7 @@
   "author": "YOYO",
   "main": "out/main/index.js",
   "scripts": {
+    "icons": "node scripts/icons.mjs",
     "dev": "electron-vite dev",
     "build": "tsc --noEmit && electron-vite build",
     "test": "vitest run",
@@ -18,17 +19,20 @@
       "out/**/*"
     ],
     "electronDist": "node_modules/electron/dist",
+    "extraResources": ["build/yoyo.ico"],
     "win": {
-      "signAndEditExecutable": false
+      "icon": "build/yoyo.ico",
+      "signExecutable": false
     },
     "nsis": {
       "artifactName": "YOYO-Setup.exe",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": false
+      "createDesktopShortcut": true
     }
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -38,11 +42,11 @@
     "iconv-lite": "^0.7",
     "lucide-react": "^0.550",
     "playwright": "^1.56",
+    "prettier": "^3",
     "react": "^19",
     "react-dom": "^19",
     "typescript": "^5.9",
     "vite": "^7",
-    "vitest": "^4",
-    "prettier": "^3"
+    "vitest": "^4"
   }
 }

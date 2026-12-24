@@ -17,6 +17,7 @@ if (!app.commandLine.hasSwitch("user-data-dir")) {
 app.whenReady().then(() => {
   const lib = new Library(join(app.getPath("userData"), "books"));
   const win = new BrowserWindow({
+    icon: join(app.isPackaged ? process.resourcesPath : app.getAppPath(), "build", "yoyo.ico"),
     width: 1080,
     height: 760,
     minWidth: 620,
