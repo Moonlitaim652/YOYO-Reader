@@ -103,7 +103,19 @@ try {
           .locator("footer input[type=range]")
           .evaluate((el) => el.valueAsNumber),
       );
-      await click("A+");
+      const column = () => p.locator("article").evaluate((article) => {
+        const rect = article.getBoundingClientRect();
+        return { width: rect.width, centerError: Math.abs(rect.left + rect.right - innerWidth) / 2 };
+      });
+      const original = await column();
+      for (let step = 1; step <= 3; step++) {
+        await click("A−");
+        const current = await column();
+        assert.ok(current.centerError < 1);
+        assert.ok(Math.abs(current.width - original.width * (20 - step * 2) / 20) < 1);
+        await near(marks[0]);
+      }
+      for (let step = 0; step < 4; step++) await click("A+");
       await near(marks[0]);
       await click("设置");
       for (const name of ["羊皮纸", "豆沙绿", "浅灰色", "明亮白", "夜间黑"])

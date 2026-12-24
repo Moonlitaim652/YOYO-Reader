@@ -382,7 +382,7 @@ function Reader({
             fontSize: font,
             fontFamily: faces[face][1],
             lineHeight: line / 100,
-            maxWidth: measure,
+            maxWidth: measure * Math.min(1, font / defaults.font),
             rowGap: gap,
           }}
         >

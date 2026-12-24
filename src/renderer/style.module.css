@@ -202,6 +202,7 @@ dialog div {
   font-size: 17px;
 }
 .scroll {
+  scrollbar-gutter: stable both-edges;
   overflow-y: auto;
   overflow-anchor: none;
   outline-offset: -2px;
