@@ -335,3 +335,62 @@ footer progress {
   border-radius: 0;
   font-size: 14px;
 }
+.reader header {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.assistant {
+  display: flex;
+  width: auto;
+  margin: 0;
+  gap: 2px;
+  white-space: nowrap;
+}
+.aiBox {
+  position: absolute;
+  top: 62px;
+  right: 4%;
+  width: min(400px, 90vw);
+  padding: 20px 24px;
+  max-height: calc(100vh - 115px);
+  overflow: auto;
+  white-space: normal;
+  text-align: left;
+  z-index: 5;
+  background: var(--paper) !important;
+  box-shadow: 0 10px 38px #0003;
+  border: 1px solid #8885;
+  border-radius: 16px;
+}
+.aiBox h3 {
+  margin: 5px 0 16px;
+}
+.aiBox p,
+.aiBox small {
+  color: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.aiBox details {
+  margin: 14px 0;
+  cursor: pointer;
+}
+.aiBox pre {
+  max-height: 140px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.reader .aiBox .primary:hover {
+  background: #184e41;
+}
+@media (max-width: 760px) {
+  .reader header {
+    padding: 0 6px;
+    gap: 3px;
+  }
+  .reader header button {
+    padding: 7px 4px;
+    font-size: 14px;
+  }
+}

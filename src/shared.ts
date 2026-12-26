@@ -55,7 +55,22 @@ export function seek(value: string, size: number) {
     ? Math.round((n * size) / 100)
     : null;
 }
+export type Task = {
+  id: string;
+  kind: "recap" | "word";
+  end: number;
+  start?: number;
+};
+export type Preview = {
+  token: string;
+  text: string;
+  model: string;
+  kind: Task["kind"];
+};
 export interface API {
+  preview(task: Task): Promise<Preview | string>;
+  generate(token: string): Promise<{ error?: string; answer?: string }>;
+  cancel(): void;
   list(): Promise<{ books: Book[]; font: number; prefs: Prefs }>;
   configure(p: Prefs): boolean;
   select(): Promise<void>;

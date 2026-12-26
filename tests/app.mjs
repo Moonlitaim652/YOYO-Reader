@@ -103,16 +103,22 @@ try {
           .locator("footer input[type=range]")
           .evaluate((el) => el.valueAsNumber),
       );
-      const column = () => p.locator("article").evaluate((article) => {
-        const rect = article.getBoundingClientRect();
-        return { width: rect.width, centerError: Math.abs(rect.left + rect.right - innerWidth) / 2 };
-      });
+      const column = () =>
+        p.locator("article").evaluate((article) => {
+          const rect = article.getBoundingClientRect();
+          return {
+            width: rect.width,
+            centerError: Math.abs(rect.left + rect.right - innerWidth) / 2,
+          };
+        });
       const original = await column();
       for (let step = 1; step <= 3; step++) {
         await click("A−");
         const current = await column();
         assert.ok(current.centerError < 1);
-        assert.ok(Math.abs(current.width - original.width * (20 - step * 2) / 20) < 1);
+        assert.ok(
+          Math.abs(current.width - (original.width * (20 - step * 2)) / 20) < 1,
+        );
         await near(marks[0]);
       }
       for (let step = 0; step < 4; step++) await click("A+");
@@ -201,6 +207,58 @@ try {
   await click("恢复默认设置");
   assert.equal((await list()).prefs.theme, 0);
   await near(marks[0]);
+  await p.getByLabel("关闭设置").click();
+  await app.evaluate(() => {
+    global.calls = [];
+    global.fetch = async (_, init) => {
+      global.calls.push(JSON.parse(init.body).messages[1].content);
+      if (global.calls.length === 1) throw Error("offline");
+      return Response.json({ message: { content: "测试结果 <b>纯文本</b>" } });
+    };
+  });
+  const calls = () => app.evaluate(() => global.calls);
+  await click("前情回顾");
+  await click("取消");
+  assert.deepEqual(await calls(), []);
+  await click("前情回顾");
+  await click("确认发送");
+  await click("重试");
+  await click("确认发送");
+  await p.getByText("测试结果 <b>纯文本</b>").waitFor();
+  assert.equal((await calls())[1].length, 3000);
+  await p.getByLabel("关闭助手").click();
+  await near(marks[0]);
+  await p.locator("article").evaluate((a) => {
+    const n = a.children[155].firstChild;
+    const start = n.data.indexOf("树叶");
+    window.getSelection().setBaseAndExtent(n, start, n, start + 2);
+  });
+  await click("划词解释");
+  await click("确认发送");
+  await p.getByText("测试结果 <b>纯文本</b>").waitFor();
+  assert.equal((await calls())[2], "树叶");
+  await p.screenshot({ path: resolve("dist/assistant.png"), scale: "css" });
+  await p.getByLabel("开头", { exact: true }).click();
+  await click("前情回顾");
+  await p.getByText("暂无可回顾的内容").waitFor();
+  assert.equal((await calls()).length, 3);
+  await p.getByLabel("末尾", { exact: true }).click();
+  await app.evaluate(() => {
+    global.fetch = async (_, init) =>
+      new Promise((resolve) => {
+        init.signal.addEventListener("abort", () => {
+          global.aborted = true;
+          resolve(Response.json({ message: { content: "过期结果" } }));
+        });
+      });
+  });
+  await click("前情回顾");
+  await click("确认发送");
+  await p.getByText("本机模型正在处理…").waitFor();
+  await click("书架");
+  await click(names[2]);
+  assert.ok(await app.evaluate(() => global.aborted));
+  assert.equal(await p.getByText("过期结果").count(), 0);
   console.log("PASS offline UI, import, resize, restart, deletion", marks);
 } finally {
   await app?.close().catch(() => {});

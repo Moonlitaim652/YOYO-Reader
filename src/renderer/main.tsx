@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
+import { AssistantPanel } from "./AssistantPanel";
 import { defaults, faces, themes, seek, type Prefs } from "../shared";
 import {
   SlidersHorizontal,
@@ -331,6 +332,7 @@ function Reader({
       className={s.reader}
       style={{
         background: paper,
+        ...{ "--paper": paper },
         color: ink,
         colorScheme: theme === 4 ? "dark" : "light",
         accentColor: theme === 4 ? "#86cfb6" : "#236653",
@@ -346,6 +348,13 @@ function Reader({
           书架
         </button>
         <strong>{book.title}</strong>
+        <AssistantPanel
+          key={progress}
+          id={book.id}
+          end={progress}
+          page={page}
+          hideSettings={() => toggle(false)}
+        />
         <div>
           <button
             disabled={font <= 14}

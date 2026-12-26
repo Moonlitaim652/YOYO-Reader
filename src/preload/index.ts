@@ -1,6 +1,9 @@
 import { contextBridge, ipcRenderer as ipc } from "electron";
 import type { API } from "../shared";
 const api: API = {
+  preview: (t) => ipc.invoke("preview", t),
+  generate: (key) => ipc.invoke("generate", key),
+  cancel: () => ipc.send("cancel"),
   configure: (p) => ipc.sendSync("configure", p),
   list: () => ipc.invoke("list"),
   select: () => ipc.invoke("select"),

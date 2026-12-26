@@ -3,3 +3,9 @@ out/
 dist/
 *.log
 .test-*/
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*

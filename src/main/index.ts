@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, dialog } from "electron";
 import { join } from "node:path";
 import { mkdirSync } from "node:fs";
 import { Library } from "./library";
+import { Assistant } from "./assistant";
 app.setName("YOYO 阅读");
 if (!app.commandLine.hasSwitch("user-data-dir")) {
   const data = "D:/YOYO阅读数据";
@@ -37,6 +38,20 @@ app.whenReady().then(() => {
     },
   });
   win.removeMenu();
+  const ai = new Assistant((id) => lib.read(id));
+  const trusted = (e: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent) =>
+    e.sender === win.webContents && e.senderFrame === win.webContents.mainFrame;
+  ipcMain.handle("preview", (e, t) =>
+    trusted(e) ? ai.preview(t) : "请求已拒绝",
+  );
+  ipcMain.handle("generate", (e, key) =>
+    trusted(e) ? ai.generate(key) : { error: "请求已拒绝" },
+  );
+  ipcMain.on("cancel", (e) => {
+    if (trusted(e)) ai.cancel();
+  });
+  win.webContents.on("did-start-navigation", () => ai.cancel());
+  win.on("closed", () => ai.cancel());
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (e) => e.preventDefault());
   ipcMain.handle("list", () => lib.list());
