@@ -1,0 +1,85 @@
+{
+  "ollama": {
+    "version": "0.40.6"
+  },
+  "models": {
+    "qwen2.5:1.5b": {
+      "digest": "5d96eab65edb94b4ded137d9e9f4064f1a0734f74297c4b85da648d4b2ca1cf4",
+      "size": 986048627,
+      "details": {
+        "parent_model": "model.gguf",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "1.5B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 32768,
+        "embedding_length": 1536,
+        "runner": "llamacpp"
+      }
+    },
+    "qwen2.5:3b": {
+      "digest": "2a9640f7772df961cc8195c618c06e27ddadb44d0070d98f13062c9cd6c877d1",
+      "size": 1929903123,
+      "details": {
+        "parent_model": "model.gguf",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "3.1B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 32768,
+        "embedding_length": 2048,
+        "runner": "llamacpp"
+      }
+    }
+  },
+  "warmups": [
+    [
+      "qwen2.5:1.5b",
+      1,
+      5497510400,
+      1367059988,
+      1367059988
+    ],
+    [
+      "qwen2.5:3b",
+      1,
+      5420563100,
+      2411577999,
+      2411577999
+    ],
+    [
+      "qwen2.5:3b",
+      2,
+      5022173500,
+      2411577999,
+      2411577999
+    ],
+    [
+      "qwen2.5:1.5b",
+      2,
+      4470734500,
+      1367059988,
+      1367059988
+    ],
+    [
+      "qwen2.5:1.5b",
+      3,
+      4224300900,
+      1367059988,
+      1367059988
+    ],
+    [
+      "qwen2.5:3b",
+      3,
+      4998672400,
+      2411577999,
+      2411577999
+    ]
+  ]
+}
