@@ -211,7 +211,8 @@ try {
   await app.evaluate(() => {
     global.calls = [];
     global.fetch = async (_, init) => {
-      global.calls.push(JSON.parse(init.body).messages[1].content);
+      const material = JSON.parse(JSON.parse(init.body).messages[1].content).material;
+      global.calls.push(material);
       if (global.calls.length === 1) throw Error("offline");
       return Response.json({ message: { content: "测试结果 <b>纯文本</b>" } });
     };
