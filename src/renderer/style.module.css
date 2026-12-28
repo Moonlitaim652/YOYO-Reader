@@ -394,3 +394,97 @@ footer progress {
     font-size: 14px;
   }
 }
+
+.reader header {
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+}
+::highlight(note0),
+.reader [data-tone="0"] {
+  background-color: #ffe397;
+  color: #352a18;
+}
+::highlight(note1),
+.reader [data-tone="1"] {
+  background-color: #ade3bf;
+  color: #18392b;
+}
+::highlight(note2),
+.reader [data-tone="2"] {
+  background-color: #addaff;
+  color: #163454;
+}
+::highlight(note3),
+.reader [data-tone="3"] {
+  background-color: #ffbad4;
+  color: #55203e;
+}
+.tools {
+  position: absolute;
+  top: 69px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: 24px;
+  box-shadow: 0 3px 18px #0002;
+  background: var(--paper);
+  z-index: 7;
+  display: flex;
+  align-items: center;
+}
+.reader button.swatch,
+.entry i {
+  display: inline-block;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  margin: 5px;
+  vertical-align: middle;
+  border: 1px solid #0002;
+  flex: none;
+}
+.swatch[aria-pressed="true"],
+.swatch:hover {
+  outline: 2px solid #608f81;
+  outline-offset: 2px;
+}
+.aiBox textarea,
+.aiBox select {
+  background: var(--paper);
+  color: inherit;
+  border: 1px solid #8887;
+  border-radius: 7px;
+  padding: 6px;
+  margin-bottom: 12px;
+}
+.aiBox textarea {
+  display: block;
+  width: 100%;
+  height: 120px;
+  margin-top: 16px;
+  font: inherit;
+}
+.aiBox blockquote,
+.entry {
+  margin: 12px 0;
+  padding: 12px 0;
+  border-top: 1px solid #8884;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.entry button {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.entry p {
+  margin: 4px 10px;
+}
+
+.aiBox pre mark {
+  background: #ffe397;
+  color: #222;
+  white-space: pre-wrap;
+}
+.reader button.swatch[data-tone] {
+  padding: 0;
+}

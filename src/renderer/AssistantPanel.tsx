@@ -7,11 +7,13 @@ export function AssistantPanel({
   id,
   end,
   page,
+  hidden,
   hideSettings,
 }: {
   id: string;
   end: number;
   page: RefObject<HTMLElement | null>;
+  hidden: boolean;
   hideSettings: () => void;
 }) {
   const [word, select] = useState<Task>(),
@@ -20,6 +22,8 @@ export function AssistantPanel({
     [error, warn] = useState(""),
     [answer, result] = useState(""),
     [busy, loading] = useState(false);
+  const [model, choose] = useState(localStorage.getItem("model") || "");
+  const [mode, level] = useState<Task["mode"]>("标准");
   const epoch = useRef(0);
   function close() {
     epoch.current++;
@@ -60,12 +64,17 @@ export function AssistantPanel({
       api.cancel();
     };
   }, []);
+  useEffect(() => {
+    if (hidden) close();
+  }, [hidden]);
   async function prepare(t: Task) {
     close();
     hideSettings();
     setTask(t);
     const key = epoch.current;
-    const data = await api.preview(t).catch(() => "请求失败，请重试。");
+    const data = await api
+      .preview({ model, mode, ...t })
+      .catch(() => "请求失败，请重试。");
     if (key !== epoch.current) return;
     if (typeof data === "string") warn(data);
     else setPreview(data);
@@ -106,6 +115,44 @@ export function AssistantPanel({
             <X size={17} />
           </button>
           <h3>{task.kind === "word" ? "划词解释" : "前情回顾"}</h3>
+          {!busy && (
+            <label>
+              模型{" "}
+              <select
+                value={model}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  choose(value);
+                  localStorage.setItem("model", value);
+                  prepare({ ...task, model: value });
+                }}
+              >
+                <option value="">默认配置</option>
+                <option value="qwen2.5:3b">Qwen2.5 3B</option>
+                <option value="qwen2.5:1.5b">Qwen2.5 1.5B</option>
+              </select>
+            </label>
+          )}
+          {!busy && task.kind === "recap" && (
+            <label>
+              {" "}
+              回顾{" "}
+              <select
+                aria-label="回顾模式"
+                value={mode}
+                onChange={(e) => {
+                  const value = e.target.value as Task["mode"];
+                  level(value);
+                  prepare({ ...task, mode: value });
+                }}
+              >
+                {["快速", "标准", "详细"].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <br />
           {error ? (
             <>
               <p role="alert">{error}</p>
@@ -127,13 +174,25 @@ export function AssistantPanel({
                 <small>本机 Ollama · {preview.model}</small>
                 <p>
                   {task.kind === "word"
-                    ? "仅发送选中文字"
+                    ? "发送选词及前后各最多 300 字，可能包含未读内容"
                     : "按当前位置截取前文，可能包含跳过的段落"}
-                  ，共 {Array.from(preview.text).length} 字。
+                  ，共{" "}
+                  {
+                    Array.from(
+                      (preview.before || "") +
+                        preview.text +
+                        (preview.after || ""),
+                    ).length
+                  }{" "}
+                  字。
                 </p>
                 <details>
                   <summary>查看待发送原文</summary>
-                  <pre>{preview.text}</pre>
+                  <pre>
+                    {preview.before}
+                    <mark>{preview.text}</mark>
+                    {preview.after}
+                  </pre>
                 </details>
                 <div>
                   <button onClick={close}>取消</button>

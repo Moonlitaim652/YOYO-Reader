@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { join, basename, extname } from "node:path";
 import { mkdirSync, copyFileSync, readFileSync, rmSync } from "node:fs";
 import iconv from "iconv-lite";
-import { defaults, valid, type Book, type Prefs } from "../shared";
+import { defaults, valid, type Mark, type Book, type Prefs } from "../shared";
 export function decode(data: Buffer, encoding?: string) {
   let text: string;
   try {
@@ -30,6 +30,48 @@ export class Library {
     this.db.exec(
       "CREATE TABLE IF NOT EXISTS books(id TEXT PRIMARY KEY,title TEXT,encoding TEXT,size INTEGER,position INTEGER); CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY,font INTEGER); INSERT OR IGNORE INTO settings VALUES(1,20)",
     );
+    this.db.exec(
+      "PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS marks(book TEXT REFERENCES books(id) ON DELETE CASCADE,start INTEGER,end INTEGER,color INTEGER,note TEXT, PRIMARY KEY(book,start))",
+    );
+  }
+  marks(id: string, change?: Mark | number) {
+    if (typeof change === "number") {
+      this.db
+        .prepare("DELETE FROM marks WHERE book=? AND start=?")
+        .run(id, change);
+    } else if (change !== undefined) {
+      const { start, end, color, note } = change;
+      const text = this.read(id);
+      if (
+        ![start, end, color].every(Number.isSafeInteger) ||
+        start < 0 ||
+        start >= end ||
+        end > text.length ||
+        [start, end].some((i) => /[\uDC00-\uDFFF]/.test(text.charAt(i))) ||
+        !text.slice(start, end).trim() ||
+        color < 0 ||
+        color > 3 ||
+        typeof note !== "string" ||
+        note.length > 2000
+      )
+        throw Error("invalid annotation");
+      if (
+        this.db
+          .prepare(
+            "SELECT 1 FROM marks WHERE book=? AND start<? AND end>? AND (start<>? OR end<>?)",
+          )
+          .get(id, end, start, start, end)
+      )
+        throw Error("overlap");
+      this.db
+        .prepare("INSERT OR REPLACE INTO marks VALUES(?,?,?,?,?)")
+        .run(id, start, end, color, note);
+    }
+    return this.db
+      .prepare(
+        "SELECT start,end,color,note FROM marks WHERE book=? ORDER BY start",
+      )
+      .all(id);
   }
   private file(id: string) {
     if (!/^[0-9a-f-]{36}$/.test(id)) throw Error();

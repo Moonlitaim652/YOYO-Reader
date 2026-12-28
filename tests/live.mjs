@@ -48,21 +48,32 @@ try {
     await click(action);
     const preview = await p.locator("pre").textContent();
     assert.ok(preview && !preview.includes("后文标记"));
-    if (action === "划词解释") assert.equal(preview, "递归");
-    await click("确认发送");
-    await p
-      .locator("aside")
-      .getByText(/AI 生成|重试/)
-      .first()
-      .waitFor({ timeout: 70000 });
-    const output = await p.locator("aside p").textContent();
-    console.log(action, output);
-    assert.equal(await p.locator("aside [role=alert]").count(), 0);
-    assert.ok(output.trim() && !output.includes("后文标记"));
-    await p.screenshot({
-      path: resolve("dist/" + action + ".png"),
-      scale: "css",
-    });
+    if (action === "划词解释") assert.ok(preview.startsWith("递归是函数"));
+    for (const mode of action === "前情回顾"
+      ? ["标准", "快速", "详细"]
+      : ["划词"]) {
+      if (mode === "快速" || mode === "详细")
+        await p.getByLabel("回顾模式").selectOption(mode);
+      await click("确认发送");
+      await p
+        .locator("aside")
+        .getByText(/AI 生成|重试/)
+        .first()
+        .waitFor({ timeout: 70000 });
+      const output = await p.locator("aside p").textContent();
+      console.log(
+        mode,
+        Array.from(output).length,
+        output.slice(0, 60),
+        output.slice(-24),
+      );
+      assert.equal(await p.locator("aside [role=alert]").count(), 0);
+      assert.ok(output.trim() && !output.includes("后文标记"));
+      await p.screenshot({
+        path: resolve("dist/" + action + ".png"),
+        scale: "css",
+      });
+    }
     await click("书架");
   }
 } finally {

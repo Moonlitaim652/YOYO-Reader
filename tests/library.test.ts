@@ -105,3 +105,29 @@ test("isolated copies, failed import and deletion", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("marks persist by book, reject overlaps, cascade on removal", () => {
+  const root = mkdtempSync(join(tmpdir(), "notes-"));
+  let lib = new Library(root);
+  try {
+    const path = join(root, "sample.txt");
+    writeFileSync(path, "甲😀乙丙");
+    const id = lib.add(path),
+      second = lib.add(path);
+    const m = { start: 0, end: 3, note: "甲", color: 1 };
+    expect(lib.marks(id, m)).toEqual([m]);
+    expect(lib.marks(second)).toEqual([]);
+    expect(() => lib.marks(id, { ...m, start: 1 })).toThrow();
+    expect(() => lib.marks(id, { ...m, start: 2 })).toThrow();
+    lib.db.close();
+    lib = new Library(root);
+    expect(lib.marks(id)).toEqual([m]);
+    expect(lib.marks(id, 0)).toEqual([]);
+    lib.marks(id, m);
+    lib.remove(id);
+    expect(lib.marks(id)).toEqual([]);
+  } finally {
+    lib.db.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+});

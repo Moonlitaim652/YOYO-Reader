@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
+import { Notes } from "./Notes";
 import { AssistantPanel } from "./AssistantPanel";
 import { defaults, faces, themes, seek, type Prefs } from "../shared";
 import {
@@ -137,7 +138,10 @@ function App() {
       </section>
       <dialog ref={modal} onCancel={() => ask(undefined)}>
         <h2>从书架删除？</h2>
-        <p>将删除「{target?.title}」的书库副本和阅读进度，原文件会保留。</p>
+        <p>
+          将删除「{target?.title}
+          」的书库副本、阅读进度和全部标注，原文件会保留。
+        </p>
         <div>
           <button onClick={() => ask(undefined)}>取消</button>
           <button
@@ -214,6 +218,7 @@ function Reader({
     [before, remember] = useState<number>(),
     [preview, show] = useState<number>(),
     [input, edit] = useState<string>();
+  const [notesOpen, setNotesOpen] = useState(false);
   const [revision, refresh] = useState(0);
   const [prefError, setPrefError] = useState(false);
   function change(delta: Partial<Prefs>) {
@@ -348,12 +353,26 @@ function Reader({
           书架
         </button>
         <strong>{book.title}</strong>
+        <Notes
+          text={text}
+          open={notesOpen}
+          show={setNotesOpen}
+          id={book.id}
+          page={page}
+          lines={lines}
+          jump={jump}
+          hide={() => toggle(false)}
+        />
         <AssistantPanel
           key={progress}
+          hidden={notesOpen || panel}
           id={book.id}
           end={progress}
           page={page}
-          hideSettings={() => toggle(false)}
+          hideSettings={() => {
+            toggle(false);
+            setNotesOpen(false);
+          }}
         />
         <div>
           <button
@@ -372,7 +391,10 @@ function Reader({
           <button
             aria-label="阅读设置"
             aria-expanded={panel}
-            onClick={() => toggle(!panel)}
+            onClick={() => {
+              setNotesOpen(false);
+              toggle(!panel);
+            }}
           >
             <SlidersHorizontal size={18} />
             设置

@@ -55,7 +55,10 @@ export function seek(value: string, size: number) {
     ? Math.round((n * size) / 100)
     : null;
 }
+export type Mark = { start: number; end: number; color: number; note: string };
 export type Task = {
+  mode?: "快速" | "标准" | "详细";
+  model?: string;
   id: string;
   kind: "recap" | "word";
   end: number;
@@ -63,11 +66,15 @@ export type Task = {
 };
 export type Preview = {
   token: string;
+  mode?: Task["mode"];
+  before?: string;
+  after?: string;
   text: string;
   model: string;
   kind: Task["kind"];
 };
 export interface API {
+  marks(id: string, change?: Mark | number): Promise<Mark[]>;
   preview(task: Task): Promise<Preview | string>;
   generate(token: string): Promise<{ error?: string; answer?: string }>;
   cancel(): void;

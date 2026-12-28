@@ -41,6 +41,9 @@ app.whenReady().then(() => {
   const ai = new Assistant((id) => lib.read(id));
   const trusted = (e: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent) =>
     e.sender === win.webContents && e.senderFrame === win.webContents.mainFrame;
+  ipcMain.handle("marks", (e, id, change) =>
+    trusted(e) ? lib.marks(id, change) : [],
+  );
   ipcMain.handle("preview", (e, t) =>
     trusted(e) ? ai.preview(t) : "请求已拒绝",
   );

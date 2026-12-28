@@ -1,6 +1,6 @@
 {
   "name": "yoyo-reader",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "YOYO 阅读",
   "author": "YOYO",
   "main": "out/main/index.js",

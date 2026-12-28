@@ -211,7 +211,9 @@ try {
   await app.evaluate(() => {
     global.calls = [];
     global.fetch = async (_, init) => {
-      const material = JSON.parse(JSON.parse(init.body).messages[1].content).material;
+      const material = JSON.parse(
+        JSON.parse(init.body).messages[1].content,
+      ).material;
       global.calls.push(material);
       if (global.calls.length === 1) throw Error("offline");
       return Response.json({ message: { content: "测试结果 <b>纯文本</b>" } });
@@ -229,6 +231,34 @@ try {
   assert.equal((await calls())[1].length, 3000);
   await p.getByLabel("关闭助手").click();
   await near(marks[0]);
+  await p.locator("article").evaluate((a) => {
+    const n = a.children[155].firstChild;
+    const start = n.data.indexOf("树叶");
+    window.getSelection().setBaseAndExtent(n, start, n, start + 2);
+  });
+  await click("批注");
+  await p.getByLabel("批注内容").fill("叶片观察");
+  await click("保存批注");
+  await click("笔记 1");
+  await p.getByText("叶片观察").waitFor();
+  await click("编辑");
+  await p.getByLabel("疑问", { exact: true }).click();
+  await click("保存批注");
+  await p.waitForFunction(() => CSS.highlights.get("note3")?.size === 1);
+  await click("书架");
+  await click(names[0]);
+  await p.waitForFunction(() => CSS.highlights.get("note3")?.size === 1);
+  await p.getByLabel("开头", { exact: true }).click();
+  await click("笔记 1");
+  await p.locator("aside section button").first().click();
+  await p.waitForFunction(
+    () => document.querySelector("article").parentElement.scrollTop > 0,
+  );
+  await click("笔记 1");
+  await click("编辑");
+  await click("删除标注");
+  await click("笔记 0");
+  await click("关闭");
   await p.locator("article").evaluate((a) => {
     const n = a.children[155].firstChild;
     const start = n.data.indexOf("树叶");
