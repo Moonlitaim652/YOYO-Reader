@@ -2,6 +2,21 @@
 
 [用户试用反馈与产品迭代报告](用户试用反馈与产品迭代报告.md) · [安全加固案例](security.md)
 
+## 自定义 Skill
+
+[YOYO 阅读迭代助手](../../.agents/skills/yoyo-iteration/SKILL.md) · [从 MVP 到精读的逐步指令](../../.agents/skills/yoyo-iteration/references/journey.md) · [只读脚本](../../.agents/skills/yoyo-iteration/scripts/evidence.py)
+
+在加载了本仓库 Skill 的 Codex 会话里输入以下示例。
+
+> $yoyo-iteration 请按版本复盘我为什么先选 TXT，后来为什么加入上下文解释。区分我的决定和 AI 建议，列出证据，不改文件。
+
+也可在有完整历史的仓库根目录运行下列命令，第一条列出 v0.4 的提交与文件，第二条复验脚本和案例引用。脚本需要 Python 3 和 Git，无需模型或联网。
+
+```powershell
+python -X utf8 .agents/skills/yoyo-iteration/scripts/evidence.py --after 24e1dde --until 059f024
+python -B tests/test_iteration.py
+```
+
 ## 双模型实验
 
 [阅读实验报告](双模型对比实验报告.md) · [汇总表](data/summary.csv) · [120 条原始记录](data/raw.csv) · [盲评表](data/blind.csv)
