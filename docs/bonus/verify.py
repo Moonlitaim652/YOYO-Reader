@@ -1,12 +1,30 @@
 """Validate the published data and derived tables without contacting Ollama."""
-import json, itertools, pathlib, csv, datetime
+import json, itertools, pathlib, datetime
+from unittest.mock import patch
 from analyze import CA, MODELS, rows, derive, stats, ROOT, hits
-from run import PROMPTS, SUFFIX
+import run
 from matplotlib.image import imread
 
+def verify_protocol():
+    # Frozen from c8046b1. Exercise the real request builder without a server.
+    baseline = json.loads(pathlib.Path(__file__).with_name('protocol.json').read_text(encoding='utf8'))
+    assert MODELS == baseline['models']
+    for kind, system in baseline['system'].items():
+        sample = {'id': kind + '01', 'input': '示例材料'}
+        with patch.object(run, 'call') as send:
+            run.chat(MODELS[0], sample, 101)
+            send.assert_called_once_with('chat', {
+                'model': MODELS[0], 'stream': False, 'keep_alive': '15m',
+                'options': {**baseline['options'], 'seed': 101},
+                'messages': [{'role': 'system', 'content': system},
+                             {'role': 'user', 'content': sample['input']}],
+            })
+
+
 def verify():
-    source=pathlib.Path('../../src/main/assistant.ts').read_text(encoding='utf8')
-    assert all(x in source for x in [*PROMPTS.values(),SUFFIX,'temperature: 0.2','num_predict: 300','num_ctx: 8192'])
+    if not __debug__:
+        raise RuntimeError('Run without -O to enable validation')
+    verify_protocol()
     assert set(CA)=={f'{t}{i:02d}' for t in 'RW' for i in range(1,11)}
     assert hits('R03','9分钟 十分钟 难度')==[True]*3
     assert not any(hits('R03',''))

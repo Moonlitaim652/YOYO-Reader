@@ -54,9 +54,12 @@ test("R3 R4 W1 payload contains only requested text", async () => {
   expect(
     mock.mock.calls.map(
       ([, i]) =>
-        JSON.parse(JSON.parse(String(i.body)).messages[1].content).material,
+        JSON.parse(JSON.parse(String(i.body)).messages[1].content),
     ),
-  ).toEqual(["读书\n", "书"]);
+  ).toEqual([
+    { material: "读书\n" },
+    { material: "书", before: "读", after: "\n后文标记" },
+  ]);
   for (const [url, i] of mock.mock.calls) {
     expect(url).toBe("http://127.0.0.1:11434/api/chat");
     if (JSON.parse(String(i.body)).messages[1].content.includes("读书"))

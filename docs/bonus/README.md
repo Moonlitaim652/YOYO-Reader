@@ -23,12 +23,24 @@ python -B tests/test_iteration.py
 
 ## 复核数据
 
-在项目根目录执行下列命令。分析使用 Python 3.13、NumPy、Matplotlib 和 Windows 微软雅黑字体，生成图表不需要模型。
+本实验对应 v0.3.0 的 [c8046b1](https://github.com/Moonlitaim652/YOYO-Reader/tree/c8046b1)。[请求配置快照](protocol.json)从当时的实验脚本提取并与当时的 assistant.ts 核对。验证时拦截实验请求，将两类消息、模型和参数与快照比较，不读取现版应用提示词，不调用模型。ZIP 下载版同样可以验证。读取 CSV 时将字段内的 CRLF 和 LF 均计为一个换行，避免 Windows 检出后多行回答字数变化。
+
+使用 Python 3.13，从仓库根目录执行以下命令。安装依赖后的两条验证命令均不改写已发布数据。最后一条在临时副本中检查参数变化和汇总表损坏能否被识别。
+
+```powershell
+python -m pip install numpy matplotlib
+python -B docs/bonus/verify.py
+python -B tests/test_bonus.py
+```
+
+如需重新生成图表，进入 docs/bonus，使用新的临时目录重新计算，避免覆盖首轮结果。图表使用 Windows 微软雅黑字体。
 
 ```powershell
 cd docs/bonus
-python -B analyze.py
-python -B verify.py
+New-Item -ItemType Directory .test-recalc/data
+Copy-Item data/raw.csv,data/environment.json .test-recalc/data
+python -B analyze.py .test-recalc/data
+python -B verify.py .test-recalc/data
 ```
 
 复现实验需先启动 Ollama，确认 `ollama list` 中同时存在 qwen2.5:1.5b 和 qwen2.5:3b。对照 data/environment.json 核对模型摘要及量化版本。在 docs/bonus 下执行下列命令，保留首轮数据。重跑目标目录必须不存在 raw.csv。模型生成与耗时会因运行环境而异。

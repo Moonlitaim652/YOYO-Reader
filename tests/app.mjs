@@ -214,6 +214,7 @@ try {
       const material = JSON.parse(
         JSON.parse(init.body).messages[1].content,
       ).material;
+      global.lastModel = JSON.parse(init.body).model;
       global.calls.push(material);
       if (global.calls.length === 1) throw Error("offline");
       return Response.json({ message: { content: "测试结果 <b>纯文本</b>" } });
@@ -265,9 +266,13 @@ try {
     window.getSelection().setBaseAndExtent(n, start, n, start + 2);
   });
   await click("划词解释");
+  await p.locator("aside select").selectOption("qwen2.5:1.5b");
+  await p.getByText("本机 Ollama · qwen2.5:1.5b").waitFor();
+  assert.equal((await calls()).length, 2);
   await click("确认发送");
   await p.getByText("测试结果 <b>纯文本</b>").waitFor();
   assert.equal((await calls())[2], "树叶");
+  assert.equal(await app.evaluate(() => global.lastModel), "qwen2.5:1.5b");
   await p.screenshot({ path: resolve("dist/assistant.png"), scale: "css" });
   await p.getByLabel("开头", { exact: true }).click();
   await click("前情回顾");

@@ -29,6 +29,16 @@ npm run dev
 
 ## 验证与交付
 
+在项目根目录执行。开发窗口和构建测试不要同时运行，避免同时改写 out 目录。先正常关闭开发窗口，再按顺序验证。PowerShell 若拦截 npm.ps1，可用 npm.cmd 代替 npm。
+
+```powershell
+npm test
+npm run build
+npm run e2e
+```
+
+[加分材料与独立校验](docs/bonus/README.md)需要 Python，启动阅读器无需 Python。使用完整 Git 克隆可运行 Skill 历史测试。下载 ZIP 时仍可复核双模型实验。
+
 - `npm test` 运行 Vitest。无需模型。
 - `npm run build` 类型检查并构建，随后 `npm run e2e` 在独立目录验收，替换文件对话框与模型请求。
 - `node tests/live.mjs` 单独调用真实本地模型，只处理 tests/fixtures 的自写材料，检查回顾、划词和后文标记。语义仍需人工核对。

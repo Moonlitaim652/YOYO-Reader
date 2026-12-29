@@ -1,15 +1,16 @@
 """Recompute summaries, figures and anonymized paired rating sheets."""
 import csv, pathlib, random, statistics as st, re, sys
-from run import CASES, MODELS
+from run import CASES, MODELS, DATA
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
-ROOT=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else 'data')
+ROOT=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else DATA)
 CA={c['id']:c for c in CASES}
 def rows(name):
-    with (ROOT/name).open(encoding='utf-8-sig',newline='') as f:
+    # Count embedded line breaks once, even on Git checkouts with autocrlf.
+    with (ROOT/name).open(encoding='utf-8-sig', newline=None) as f:
         return list(csv.DictReader(f))
 def write(name,data):
     with (ROOT/name).open('w',encoding='utf-8-sig',newline='') as f:
