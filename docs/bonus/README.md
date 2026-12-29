@@ -4,9 +4,13 @@
 
 ## 自定义 Skill
 
-[YOYO 阅读迭代助手](../../.agents/skills/yoyo-iteration/SKILL.md) · [从 MVP 到精读的逐步指令](../../.agents/skills/yoyo-iteration/references/journey.md) · [只读脚本](../../.agents/skills/yoyo-iteration/scripts/evidence.py)
+[我的项目迭代助手](../../.agents/skills/yoyo-iteration/SKILL.md) · [从 MVP 到精读的逐步指令](../../.agents/skills/yoyo-iteration/references/journey.md) · [只读脚本](../../.agents/skills/yoyo-iteration/scripts/evidence.py)
 
-在加载了本仓库 Skill 的 Codex 会话里输入以下示例。
+做阅读器时，我先问 AI 第一版适合做哪些功能，再决定只做 TXT 阅读。选好范围以后才开始写代码。这次把常用的几步整理成一个 Skill。
+
+[五个小练习](../../.agents/skills/yoyo-iteration/references/examples.md)里有可以直接运行的命令。plan.py 用字典保存每个阶段的问题，用简单的条件判断整理反馈。report.py 读取项目文件和 Git 历史，生成日志草稿、交付检查表和带箭头的时间线。脚本不需要模型，遇到没记录的决定会留给我补充。
+
+在加载了这个 Skill 的 Codex 里也可以这样提问。
 
 > $yoyo-iteration 请按版本复盘我为什么先选 TXT，后来为什么加入上下文解释。区分我的决定和 AI 建议，列出证据，不改文件。
 

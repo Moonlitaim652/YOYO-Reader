@@ -1,6 +1,8 @@
 # YOYO 阅读 v0.4
 
-Windows x64 本地 TXT 阅读器。支持本地副本、独立进度、主题排版、百分比跳转、AI 前情回顾和划词解释。
+这是一个在 Windows 上读 TXT 的小项目。它能记住每本书读到哪里，也能给重点画颜色、写批注。装好本地模型后，还可以回顾前文、解释选中的词。
+
+[作业要求和验收方法](docs/spec.md) · [AI 协作日志](docs/ai-log.md) · [自定义 Skill 的五个小练习](.agents/skills/yoyo-iteration/references/examples.md)
 
 ## 快速启动
 

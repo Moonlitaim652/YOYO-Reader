@@ -1,4 +1,4 @@
 interface:
-  display_name: "YOYO 阅读迭代助手"
-  short_description: "把阅读器试用反馈转成开发任务，核对验收证据与版本演进记录"
-  default_prompt: "用 $yoyo-iteration 结合 Git 历史和我的指令整理本次迭代，并标注尚未验证的结论。"
+  display_name: "我的项目迭代助手"
+  short_description: "从第一版需求到交作业，帮助整理开发指令、反馈和真实提交记录"
+  default_prompt: "用 $yoyo-iteration 帮我整理这次改动，给出验收办法和下一步指令。"
